@@ -1,0 +1,10 @@
+{
+  "name": "vobiz-voice-tutorials",
+  "version": "1.0.0",
+  "description": "Forward calls to your phone and build a phone menu with Vobiz.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20.12" },
+  "dependencies": { "express": "5.1.0" }
+}
