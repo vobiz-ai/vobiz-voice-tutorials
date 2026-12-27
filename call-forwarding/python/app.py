@@ -1,13 +1,34 @@
 """Forward calls to your phone, and take a voicemail if you don't answer."""
 
-from flask import request
+import os
+import re
+import sys
+from pathlib import Path
 
-from common import create_app, phone_number, public_url, run, xml
+from dotenv import load_dotenv
+from flask import Flask, Response, request
 
-URL = public_url()
+load_dotenv(Path(__file__).parent.parent / ".env")
+
+
+def phone_number(name):
+    value = os.getenv(name, "")
+    if not re.fullmatch(r"\+[1-9]\d{6,14}", value):
+        sys.exit(f"Set {name} in .env to a full number with + and country code.")
+    return value
+
+
+URL = os.getenv("PUBLIC_URL", "").rstrip("/")
+if not URL.startswith("https://"):
+    sys.exit("Set PUBLIC_URL in .env to the https:// address of your server.")
 VOBIZ_NUMBER = phone_number("VOBIZ_NUMBER")
 FORWARD_TO = phone_number("FORWARD_TO")
-app = create_app()
+app = Flask(__name__)
+
+
+def xml(body=""):
+    document = f'<?xml version="1.0" encoding="UTF-8"?>\n<Response>{body}</Response>'
+    return Response(document, mimetype="application/xml")
 
 
 @app.post("/answer")
@@ -37,5 +58,13 @@ def voicemail_ready():
     return "", 200
 
 
+@app.post("/hangup")
+def hangup():
+    print("Call ended:", request.form.get("CallUUID"), request.form.get("HangupCause"), flush=True)
+    return "", 200
+
+
 if __name__ == "__main__":
-    run(app)
+    print(f"Answer URL: {URL}/answer")
+    print(f"Hangup URL: {URL}/hangup", flush=True)
+    app.run(port=int(os.getenv("PORT") or 3000))

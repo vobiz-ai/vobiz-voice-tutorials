@@ -1,0 +1,11 @@
+{
+  "name": "vobiz-call-forwarding",
+  "version": "1.0.0",
+  "description": "Forward calls to your phone, with voicemail.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "start": "node app.js" },
+  "engines": { "node": ">=20.12" },
+  "dependencies": { "express": "5.1.0" }
+}
