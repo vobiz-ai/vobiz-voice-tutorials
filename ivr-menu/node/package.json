@@ -1,10 +1,11 @@
 {
-  "name": "vobiz-voice-tutorials",
+  "name": "vobiz-ivr-menu",
   "version": "1.0.0",
-  "description": "Forward calls to your phone and build a phone menu with Vobiz.",
+  "description": "Answer calls with a phone menu.",
   "private": true,
   "type": "module",
   "license": "MIT",
+  "scripts": { "start": "node app.js" },
   "engines": { "node": ">=20.12" },
   "dependencies": { "express": "5.1.0" }
 }

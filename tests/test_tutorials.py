@@ -15,8 +15,8 @@ ROOT = Path(__file__).parent.parent
 URL = "https://app.example.com"
 VOBIZ, PHONE, SALES = "+15550000001", "+15550000002", "+15550000003"
 COMMANDS = {
-    "python": lambda name: [sys.executable, str(ROOT / "python" / f"{name.replace('-', '_')}.py")],
-    "node": lambda name: ["node", str(ROOT / "node" / f"{name}.js")],
+    "python": lambda tutorial: [sys.executable, str(ROOT / tutorial / "python" / "app.py")],
+    "node": lambda tutorial: ["node", str(ROOT / tutorial / "node" / "app.js")],
 }
 
 
@@ -26,12 +26,12 @@ def environment(**extra):
 
 
 class Server:
-    def __init__(self, language, name):
+    def __init__(self, language, tutorial):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
         self.address = f"http://127.0.0.1:{port}"
-        self.process = subprocess.Popen(COMMANDS[language](name), env=environment(PORT=str(port)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.process = subprocess.Popen(COMMANDS[language](tutorial), env=environment(PORT=str(port)), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
         for _ in range(100):
             try:
                 requests.post(self.address + "/hangup", timeout=1)
@@ -62,14 +62,14 @@ def language(request):
 
 @pytest.fixture
 def forward(language):
-    server = Server(language, "forward-calls")
+    server = Server(language, "call-forwarding")
     yield server
     server.process.kill()
 
 
 @pytest.fixture
 def ivr(language):
-    server = Server(language, "simple-ivr")
+    server = Server(language, "ivr-menu")
     yield server
     server.process.kill()
 
@@ -144,5 +144,5 @@ def test_logs_the_hangup(ivr):
 
 @pytest.mark.parametrize("name, value", [("VOBIZ_NUMBER", "+91XXXXXXXXXX"), ("FORWARD_TO", ""), ("PUBLIC_URL", "http://localhost")])
 def test_wrong_settings_are_explained(language, name, value):
-    result = subprocess.run(COMMANDS[language]("forward-calls"), env=environment(**{name: value}), capture_output=True, text=True, timeout=20)
+    result = subprocess.run(COMMANDS[language]("call-forwarding"), env=environment(**{name: value}), capture_output=True, text=True, timeout=20)
     assert result.returncode == 1 and f"Set {name} in .env" in result.stderr
